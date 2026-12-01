@@ -10,7 +10,7 @@
 
 1. **Fork** this repository to your own GitHub account (button at the top right).
 2. Clone **your fork** in your Ubuntu environment (WSL on Windows, your OrbStack machine on Mac).
-3. Read the lab below (the same text is in [`LAB.md`](LAB.md)) and follow the mission.
+3. Read the lab below (the same text is in [`LAB.md`](LAB.md)) and follow the mission. A word in angle brackets in a command, like `<handle>` or `<id>`, is a placeholder: replace it, brackets included, with your own value.
 4. Answer the questions in [`SUBMISSION.md`](SUBMISSION.md). Where a question asks for output, paste it in a code block. No screenshots needed.
 5. Commit and push. Open the **Actions** tab of your fork (click *I understand my workflows, go ahead and enable them* the first time). The **Lab check** shows what is still missing.
 6. When the check is green, **submit the URL of your fork** in the course platform.
@@ -20,11 +20,17 @@
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
+**In short:** this repository is where your Project 1 lives. It does not tell you what to build (the **brief** in the course does that); it gives you a checker that tests your real AWS setup and your live app, the questions you hand in, and a teardown proof.
+
+| You start with | You finish with |
+|----------------|-----------------|
+| this fork: `verify.sh`, `SUBMISSION.md`, `teardown.sh`, `verify-teardown.sh` and an empty `terraform/` | your whole project in it (`terraform/`, `deploy.sh`, `systemd/`, `README.md`), `./verify.sh` green, `SUBMISSION.md` answered, and everything destroyed |
+
 ## 🎬 The situation
 
 <p align="center"><img src="assets/gifs/situation.gif?v=dd521d4b" width="300" alt="Animation: five services, three machines"></p>
 
-A small company has run its team votes from one laptop under a desk. On Thursday the laptop's fan died, the vote page went dark, and nobody remembered how the five services were started. You are asked to rebuild the Example Voting App on AWS, as code: a web server, a worker and a data server, so that anyone can recreate it in minutes. Your instructor will ask you to destroy it and to prove that nothing is left billing.
+A small company ran its team votes from one laptop under a desk. The laptop died, and nobody remembered how the five services were started. You rebuild the app on AWS, as code, so that anyone can recreate it in minutes, and then you prove you can destroy it.
 
 ## What this is
 

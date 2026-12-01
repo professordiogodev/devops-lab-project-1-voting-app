@@ -1,8 +1,14 @@
 # LAB | Project 1 Starter Kit: The Voting App Checker
 
+**In short:** this repository is where your Project 1 lives. It does not tell you what to build (the **brief** in the course does that); it gives you a checker that tests your real AWS setup and your live app, the questions you hand in, and a teardown proof.
+
+| You start with | You finish with |
+|----------------|-----------------|
+| this fork: `verify.sh`, `SUBMISSION.md`, `teardown.sh`, `verify-teardown.sh` and an empty `terraform/` | your whole project in it (`terraform/`, `deploy.sh`, `systemd/`, `README.md`), `./verify.sh` green, `SUBMISSION.md` answered, and everything destroyed |
+
 ## The situation
 
-A small company has run its team votes from one laptop under a desk. On Thursday the laptop's fan died, the vote page went dark, and nobody remembered how the five services were started. You are asked to rebuild the Example Voting App on AWS, as code: a web server, a worker and a data server, so that anyone can recreate it in minutes. Your instructor will ask you to destroy it and to prove that nothing is left billing.
+A small company ran its team votes from one laptop under a desk. The laptop died, and nobody remembered how the five services were started. You rebuild the app on AWS, as code, so that anyone can recreate it in minutes, and then you prove you can destroy it.
 
 ## What this is
 
