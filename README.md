@@ -24,7 +24,7 @@
 
 | You start with | You finish with |
 |----------------|-----------------|
-| this fork: `verify.sh`, `SUBMISSION.md`, `teardown.sh`, `verify-teardown.sh` and an empty `terraform/` | your whole project in it (`terraform/`, `deploy.sh`, `systemd/`, `README.md`), `./verify.sh` green, `SUBMISSION.md` answered, and everything destroyed |
+| this fork: `verify.sh`, `SUBMISSION.md`, `teardown.sh`, `verify-teardown.sh`, and starters with `TODO`s in `terraform/`, `deploy.sh` and `systemd/` | your whole project in it (`terraform/`, `deploy.sh`, `systemd/`, `README.md`), `./verify.sh` green, `SUBMISSION.md` answered, and everything destroyed |
 
 ## 🎬 The situation
 
@@ -41,13 +41,14 @@ Project 1 is a whole week of building, so there is no step-by-step lab. The **br
 | `verify.sh` | Reads your repository, **your real AWS account and the live app**, and prints PASS or FAIL for about 35 requirements: subnets and routes, one security group per machine that trusts only its callers, no public IP on the private machines, remote state, no secrets in git, and then a real vote cast on the vote page that must show up on the result page |
 | `SUBMISSION.md` | The questions you answer when you hand in the project, with pasted output and no screenshots |
 | `teardown.sh` and `verify-teardown.sh` | Destroy it and **prove** nothing is left running (a NAT Gateway bills every hour) |
+| `terraform/`, `deploy.sh`, `systemd/vote.service` | **Starters**: the plumbing and one worked example in each, with numbered `TODO`s for the rest (the brief lists what is done and what is yours). Open them with `nano` or VS Code and read them before you write anything |
 
 > [!IMPORTANT]
 > **Your mission**
 > - Fork this repository: it is also where your project lives (`terraform/`, `deploy.sh`, `systemd/`, `docs/`, `README.md`)
 > - Build the three servers and get a vote to travel across all of them (read the brief first)
 > - Run `./verify.sh` often. It is the same list your instructor uses. Fix what is red.
-> - Open one pull request to the upstream project as your final activity (see the brief)
+> - Optional: open one pull request to the upstream project (see the brief)
 > - On the last day answer `SUBMISSION.md`, destroy everything and paste `./verify-teardown.sh`
 
 **Time:** 5 days (project) | **Cost:** a few cents per hour while it runs (three servers and a NAT Gateway); destroy it every evening | **You need:** an AWS administrator user, the AWS CLI v2, Terraform 1.10 or newer, git, curl, ssh and Python 3.
@@ -56,7 +57,7 @@ Project 1 is a whole week of building, so there is no step-by-step lab. The **br
 
 ## Rules the checker relies on
 
-1. Your whole class shares one AWS account, so tag everything with the project **and your handle**: your IAM user name in lowercase, printed by `.lab/handle.sh`. Read it in Terraform and put both in the provider's tags (and add the `hashicorp/external` provider to `required_providers`):
+1. Your whole class shares one AWS account, so tag everything with the project **and your handle**: your IAM user name in lowercase, printed by `.lab/handle.sh`. **This is already done for you** in `terraform/providers.tf`; it looks like this (do not remove it):
 
    ```hcl
    data "external" "me" {
@@ -139,13 +140,10 @@ Answer the questions in `SUBMISSION.md` in **your fork** (paste output in code b
 
 **Questions to answer**
 
-1. Paste `terraform output` and the URLs of the vote page and the result page. Cast a vote and paste what the result page shows, and `journalctl -u worker -n 5` from the worker server.
-2. Draw the path of one vote: browser, the vote service on the web server, Redis on the data server, the worker, PostgreSQL on the data server, the result service on the web server, browser. For each arrow say the protocol, the port and which security group rule allows it.
-3. The apps look for the hosts `redis` and `db` and for the password `postgres`. How did you make those names work on three machines, and what would you do about the password if you could not change the code? What did you try first and what went wrong?
-4. Prove the private tiers are unreachable from the internet: show the instances without a public IP and a `curl --max-time 5` to the Redis or database private address that times out. Why can the worker reach Redis and you cannot?
-5. Run `./deploy.sh` twice and paste the end of both. What did you do to make the second run safe? Which parts of your deployment are still manual or fragile? What would you want a tool to do for you?
-6. Explain one thing that went wrong during the project: what you saw first, how you found the cause, and what you changed.
-7. Paste the link to your pull request to `dockersamples/example-voting-app`. What did you change and why? What did you check on the open issues and pull requests before you started? How did you test it on your servers, and what did you not test? What might a maintainer push back on?
-8. Paste the output of `./verify.sh`. It must end with **ALL CHECKS PASSED**.
-9. **Tear down.** Paste the output of `./verify-teardown.sh`. It must end with **TEARDOWN VERIFIED**.
+1. Draw the path of one vote: browser, the vote service on the web server, Redis on the data server, the worker, PostgreSQL on the data server, the result service on the web server, browser. For each arrow say the protocol, the port and which security group rule allows it.
+2. The apps look for the hosts `redis` and `db` and for the password `postgres`. How did you make those names work on three machines, and what would you do about the password if you could not change the code? What did you try first and what went wrong?
+3. Run `./deploy.sh` twice and paste the end of both. What did you do to make the second run safe? Which parts of your deployment are still manual or fragile? What would you want a tool to do for you?
+4. (Optional: only if you opened one.) Paste the link to your pull request to `dockersamples/example-voting-app`. What did you change and why? What did you check on the open issues and pull requests before you started? How did you test it on your servers, and what did you not test? What might a maintainer push back on?
+5. Paste the output of `./verify.sh`. It must end with **ALL CHECKS PASSED**.
+6. **Tear down.** Paste the output of `./verify-teardown.sh`. It must end with **TEARDOWN VERIFIED**.
 <!-- submission:end -->

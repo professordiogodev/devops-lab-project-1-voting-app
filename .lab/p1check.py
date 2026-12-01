@@ -40,6 +40,8 @@ def read(p):
 print("== Your repository ==")
 tf = sorted(glob.glob("terraform/*.tf"))
 alltf = "\n".join(read(f) for f in tf)
+# the same Terraform without comment lines: a commented-out block (like the starter's backend) does not count
+code = "\n".join(l for l in alltf.split("\n") if not l.lstrip().startswith(("#", "//")))
 # The region comes from your Terraform (a literal region = "..." or the default of variable "region").
 _m = re.search(r'variable\s+"region"\s*\{[^}]*?default\s*=\s*"([a-z0-9-]+)"', alltf, re.S) or re.search(r'^\s*region\s*=\s*"([a-z0-9-]+)"', alltf, re.M)
 if _m:
@@ -50,8 +52,8 @@ else:
 check("terraform/ has .tf files", bool(tf), "put all your Terraform in terraform/")
 check("terraform fmt -check is clean", subprocess.run("terraform -chdir=terraform fmt -check -recursive", shell=True, capture_output=True).returncode == 0 and bool(tf), "terraform -chdir=terraform fmt")
 check("remote state: S3 backend with use_lockfile = true",
-      bool(re.search(r'backend\s+"s3"', alltf)) and bool(re.search(r"use_lockfile\s*=\s*true", alltf)), "see the brief")
-m = re.search(r'bucket\s*=\s*"([^"]+)"', alltf)
+      bool(re.search(r'backend\s+"s3"', code)) and bool(re.search(r"use_lockfile\s*=\s*true", code)), "the backend block in terraform/providers.tf (remove the # in front of it)")
+m = re.search(r'bucket\s*=\s*"([^"]+)"', code)
 if m:
     v = aws("s3api", "get-bucket-versioning", "--bucket", m.group(1))
     check("the state bucket %s has versioning enabled" % m.group(1), bool(v) and v.get("Status") == "Enabled")
@@ -59,7 +61,7 @@ else:
     check("the state bucket has versioning enabled", False, "no bucket = \"...\" in your backend block")
 gi = read(".gitignore")
 check(".gitignore excludes *.pem, *.tfstate* and env files", "*.pem" in gi and "*.tfstate" in gi and (".env" in gi))
-bad = [f for f in sh("git ls-files").split("\n") if re.search(r"\.pem$|\.tfstate|\.env$|(^|/)\.secrets/", f)]
+bad = [f for f in sh("git ls-files").split("\n") if re.search(r"\.pem$|\.tfstate|\.env$|(^|/)\.secrets/", f) and not f.startswith(".lab/")]
 check("no key, state file or env file is committed", not bad, "committed: " + ", ".join(bad))
 check("no AWS access key in the repository", not sh("git grep -lE 'AKIA[0-9A-Z]{16}' -- . ':!.lab' ':!verify.sh' 2>/dev/null").strip())
 units = glob.glob("systemd/*.service")
