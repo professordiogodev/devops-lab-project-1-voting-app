@@ -16,7 +16,7 @@ Answer in your own words. Where a question asks for output, paste it in a code b
 
 <!-- replace this line with your answer -->
 
-### Q2. The apps look for the hosts `redis` and `db` and for the password `postgres`. How did you make those names work on three machines, and what would you do about the password if you could not change the code? What did you try first and what went wrong?
+### Q2. By default the apps look for the hosts `redis` and `db` and for the user and password `postgres`, and they can be told otherwise through environment variables. How did you make them find the data server on three machines, and why that way? What would you do about the default password, and where must a real one never be written? What did you try first and what went wrong?
 
 **Your answer:**
 

@@ -14,8 +14,8 @@ TF="terraform -chdir=terraform"
 WEB_IP=$($TF output -raw web_public_ip)
 WORKER=$($TF output -raw worker_private_ip)   # TODO 7 in terraform/outputs.tf
 DATA=$($TF output -raw data_private_ip)       # TODO 7 in terraform/outputs.tf
-REPO=https://github.com/dockersamples/example-voting-app
-REF=63e9150                                   # the commit everybody uses
+REPO=https://github.com/professordiogodev/ironhack-project-1   # NOT dockersamples: this copy has fixes
+REF=2963841                                   # the commit everybody uses
 
 # ---------- Done for you: SSH helpers ----------
 #   on_web COMMAND          runs COMMAND on the web-server (the jump host)
@@ -34,7 +34,7 @@ ensure() { local pkgs=$1; shift; "$@" "sudo apt-get update -qq >/dev/null && sud
 echo "== waiting for the three servers =="
 wait_up on_web; wait_up on "$WORKER"; wait_up on "$DATA"
 ensure "redis-server postgresql" on "$DATA"
-ensure "dotnet-sdk-8.0 git" on "$WORKER"
+ensure "dotnet-sdk-10.0 git" on "$WORKER"
 ensure "python3-venv nodejs npm git" on_web
 
 # ---------- Done for you: the code and the service user, used on each app server ----------
@@ -46,11 +46,14 @@ mkdir -p /opt/voting
 git -c safe.directory=/opt/voting/src -C /opt/voting/src fetch -q origin
 git -c safe.directory=/opt/voting/src -C /opt/voting/src checkout -q -f '"$REF"
 
-# ---------- TODO: the host names "redis" and "db" ----------
-# The apps connect to the hosts "redis" and "db". Make both names resolve to $DATA on the servers that need
-# them (which ones?). One simple way: a line in /etc/hosts, added only if it is not there yet, for example
-#   on_web "grep -q ' redis\$' /etc/hosts || echo '$DATA redis' | sudo tee -a /etc/hosts >/dev/null"
-# Another way is a private DNS zone in Terraform (see the brief's stretch goals). Choose, and explain why.
+# ---------- TODO: how the apps find Redis and PostgreSQL ----------
+# By default the apps connect to the host names "redis" and "db". Each app also reads environment variables that
+# override them (look in vote/app.py, worker/Program.cs and result/server.js). Choose how your services will find
+# the data server ($DATA) and explain why:
+#   a) make the names resolve: a line in /etc/hosts, added only if it is not there yet, for example
+#        on_web "grep -q ' redis\$' /etc/hosts || echo '$DATA redis' | sudo tee -a /etc/hosts >/dev/null"
+#   b) put the address in each service's systemd unit (Environment=REDIS_HOST=... and so on), written from $DATA
+#   c) a private DNS zone in Terraform (see the brief's stretch goals)
 
 echo "== 1/3 data machine: Redis and PostgreSQL ($DATA) =="
 # ---------- TODO tier 1: Redis and PostgreSQL ----------
@@ -71,7 +74,6 @@ echo "== 2/3 worker ($WORKER) =="
 #  1. On the worker:   on "$WORKER" "sudo bash -s" <<REMOTE
 #        $fetch_code                     (the code and the user, as in tier 3 below)
 #        cd /opt/voting/src/worker
-#        sed -i 's/net7.0/net8.0/' Worker.csproj        (the app targets .NET 7, Ubuntu 24.04 ships .NET 8)
 #        dotnet publish -c Release -o /opt/voting/publish --self-contained false -v q >/dev/null
 #        chown -R voting:voting /opt/voting
 #      REMOTE

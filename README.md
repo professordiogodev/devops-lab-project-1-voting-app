@@ -76,7 +76,7 @@ Project 1 is a whole week of building, so there is no step-by-step lab. The **br
 2. Name the servers (tag `Name`) `web-server` (the `vote` and `result` apps), `worker-server` and `data-server` (Redis and PostgreSQL). The vote page answers on port 80 and the result page on port 8080.
 3. Put all Terraform in `terraform/`. Keep the private key (`*.pem`), the state and your secrets out of git (`.gitignore`).
 4. Choose one region (`us-east-1` is the default in the starter) and set it **in Terraform only**, as the default of the `region` variable. `verify.sh` and `verify-teardown.sh` read the region from your Terraform, so your servers cannot be hidden from them. Your own `aws` commands need the same region: `export AWS_DEFAULT_REGION=<your region>`.
-5. Deploy the application from `https://github.com/dockersamples/example-voting-app`. Use the commit `63e9150` so that everybody runs the same code.
+5. Deploy the application from **`https://github.com/professordiogodev/ironhack-project-1`**, commit **`2963841`**, so that everybody runs the same code. This is a copy of the Example Voting App with fixes (the apps read their settings from environment variables and use current runtimes). **Do not use `dockersamples/example-voting-app` or its old commit `63e9150`**: it needs a different .NET and its hosts and passwords are fixed in the code, so this lab's starter and checker are not built for it.
 
 ## Recon: run the checker on your empty fork
 
@@ -141,7 +141,7 @@ Answer the questions in `SUBMISSION.md` in **your fork** (paste output in code b
 **Questions to answer**
 
 1. Draw the path of one vote: browser, the vote service on the web server, Redis on the data server, the worker, PostgreSQL on the data server, the result service on the web server, browser. For each arrow say the protocol, the port and which security group rule allows it.
-2. The apps look for the hosts `redis` and `db` and for the password `postgres`. How did you make those names work on three machines, and what would you do about the password if you could not change the code? What did you try first and what went wrong?
+2. By default the apps look for the hosts `redis` and `db` and for the user and password `postgres`, and they can be told otherwise through environment variables. How did you make them find the data server on three machines, and why that way? What would you do about the default password, and where must a real one never be written? What did you try first and what went wrong?
 3. Run `./deploy.sh` twice and paste the end of both. What did you do to make the second run safe? Which parts of your deployment are still manual or fragile? What would you want a tool to do for you?
 4. (Optional: only if you opened one.) Paste the link to your pull request to `dockersamples/example-voting-app`. What did you change and why? What did you check on the open issues and pull requests before you started? How did you test it on your servers, and what did you not test? What might a maintainer push back on?
 5. Paste the output of `./verify.sh`. It must end with **ALL CHECKS PASSED**.

@@ -30,7 +30,7 @@ resource "aws_instance" "web" {
 
 # ---------- TODO 5: the worker-server ----------
 # Like the web-server, but: in a PRIVATE subnet, with the worker's security group, NO public IP
-# (a private subnet does not give one), packages [dotnet-sdk-8.0, git], and tag Name = "worker-server".
+# (a private subnet does not give one), packages [dotnet-sdk-10.0, git], and tag Name = "worker-server".
 # Size: the .NET build is the hungriest step of the project.
 # Add depends_on = [aws_nat_gateway.<your NAT>] so the NAT exists before it boots (it needs it to install packages).
 
