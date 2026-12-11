@@ -1,4 +1,4 @@
-# DONE FOR YOU. Add your own variables here if you need more.
+# DONE FOR YOU (the checker and teardown.sh rely on these two). Add your own variables here.
 variable "region" {
   description = "AWS region. The checker reads it from here, so set it only here."
   type        = string

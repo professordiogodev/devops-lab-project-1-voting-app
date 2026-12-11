@@ -4,16 +4,17 @@
 # It must be safe to run twice (idempotent): every step checks before it changes something.
 #
 # DONE FOR YOU: reading the addresses, SSH through the jump host, waiting for the servers, installing the
-# packages, fetching the app code, and tier 3 (the web machine) as an EXAMPLE.
-# YOUR JOB: the TODO blocks of tier 1 (data) and tier 2 (worker), and the host names redis and db.
+# packages, fetching the app code, and the build of the web machine (tier 3) as an EXAMPLE.
+# YOUR JOB: the TODO blocks (tier 1 data, tier 2 worker, and the services of tier 3), your unit files in systemd/,
+# and the host names redis and db.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 # ---------- Done for you: the addresses come from terraform output, never written by hand ----------
 TF="terraform -chdir=terraform"
 WEB_IP=$($TF output -raw web_public_ip)
-WORKER=$($TF output -raw worker_private_ip)   # TODO 7 in terraform/outputs.tf
-DATA=$($TF output -raw data_private_ip)       # TODO 7 in terraform/outputs.tf
+WORKER=$($TF output -raw worker_private_ip)   # your outputs, see terraform/outputs.tf
+DATA=$($TF output -raw data_private_ip)       # your outputs, see terraform/outputs.tf
 REPO=https://github.com/professordiogodev/ironhack-project-1   # NOT dockersamples: this copy has fixes
 REF=2963841                                   # the commit everybody uses
 
@@ -66,13 +67,13 @@ echo "== 1/3 data machine: Redis and PostgreSQL ($DATA) =="
 
 echo "== 2/3 worker ($WORKER) =="
 # ---------- TODO tier 2: the worker (.NET) ----------
-# Goal: the worker runs on the worker server as a systemd service (write systemd/worker.service, like vote.service),
+# Goal: the worker runs on the worker server as a systemd service (write systemd/worker.service),
 # built from the code in /opt/voting/src/worker, and it is connected to Redis and PostgreSQL.
 # Hints: the code and the "voting" user come from $fetch_code (see tier 3 for how it is used). The .NET SDK is already
 # installed. End with a health check (is the service active? what does its journal say?).
 
 echo "== 3/3 web machine: vote and result ($WEB_IP) =="
-# ---------- EXAMPLE (done): the web machine ----------
+# ---------- EXAMPLE (done): the build on the web machine ----------
 on_web "sudo bash -s" <<REMOTE
 $fetch_code
 rm -rf /opt/voting/vote /opt/voting/result && mkdir -p /opt/voting/vote /opt/voting/result
@@ -83,10 +84,9 @@ python3 -m venv /opt/voting/vote/.venv
 cd /opt/voting/result && npm ci --omit=dev --silent
 chown -R voting:voting /opt/voting
 REMOTE
-# install each unit file from systemd/ and (re)start the service
-for svc in vote result; do
-  on_web "sudo tee /etc/systemd/system/$svc.service >/dev/null && sudo systemctl daemon-reload && sudo systemctl enable $svc >/dev/null 2>&1 && sudo systemctl restart $svc" < "systemd/$svc.service"
-done
+# ---------- TODO tier 3: run vote and result as services ----------
+# Goal: vote (port 80) and result (port 8080) run on the web server as systemd services, from your unit files in
+# systemd/, and come back by themselves after a crash or a reboot. Running this script again must be safe.
 
 echo "== smoke test =="
 for _ in $(seq 1 30); do [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://$WEB_IP/" || true)" = 200 ] && break; sleep 2; done

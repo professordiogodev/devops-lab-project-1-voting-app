@@ -1,4 +1,4 @@
-# DONE FOR YOU: the providers, your handle and the tags. You only edit the backend block (step at the bottom).
+# DONE FOR YOU: the providers, your handle and the tags (the checker relies on them). You add the backend block.
 terraform {
   required_version = ">= 1.10"
   required_providers {
@@ -8,19 +8,9 @@ terraform {
     external = { source = "hashicorp/external", version = "~> 2.3" }
   }
 
-  # TODO (Day 1, once the rest works): remote state in S3. The bucket must exist BEFORE Terraform can use it,
-  # so create it once by hand (replace <handle> and <account id>; .lab/handle.sh prints your handle and
-  # aws sts get-caller-identity --query Account --output text prints the account id):
-  #   aws s3api create-bucket --bucket votingapp-tfstate-<handle>-<account id> --region us-east-1
-  #   aws s3api put-bucket-versioning --bucket votingapp-tfstate-<handle>-<account id> --versioning-configuration Status=Enabled
-  # Then remove the # in front of the 7 lines below, put your bucket name in, and run: terraform init -migrate-state
-  # backend "s3" {
-  #   bucket       = "votingapp-tfstate-<handle>-<account id>"
-  #   key          = "votingapp/terraform.tfstate"
-  #   region       = "us-east-1"
-  #   use_lockfile = true
-  #   encrypt      = true
-  # }
+  # TODO (Day 1, once the rest works): remote state in S3, with use_lockfile and versioning on the bucket.
+  # The bucket is named votingapp-tfstate-<handle>-<account id> (create it once by hand: Terraform cannot use a
+  # bucket that does not exist yet) and the backend goes here.
 }
 
 # Your handle (your IAM user name, shortened). The whole class shares one AWS account.
