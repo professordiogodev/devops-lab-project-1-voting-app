@@ -102,12 +102,18 @@ Today you stop adding things. The goal is a project that works **from scratch**.
 
 ---
 
-## Day 5: Present, submit, tear down
+## Day 5: Wrap up in the morning, present in the afternoon
 
-- [ ] Morning: final fixes only. If it works, **do not touch it**
+**Morning: a normal work day, to finish the project**
+
+- [ ] I fixed what is still red in `./verify.sh`, or I can explain why it is
+- [ ] I rehearsed the demo once, out loud, with a timer. If something works, I do not "improve" it now
+- [ ] The `verify.sh` output is pasted in `SUBMISSION.md` and the questions are answered
 - [ ] I pushed my last commit, and my fork is **public**
-- [ ] The `verify.sh` output is pasted in `SUBMISSION.md`
 - [ ] I submitted the **URL of my fork** in the LMS, **before** my presentation slot
+
+**Afternoon: presentations**
+
 - [ ] I presented (7 minutes, then 3 of questions)
 - [ ] After the presentation: `./teardown.sh`, then I emptied my state bucket (all versions) and deleted it, and deleted `votingapp.pem` and `.secrets/`
 - [ ] `./verify-teardown.sh` ends with **TEARDOWN VERIFIED**, and I pasted it in `SUBMISSION.md`
