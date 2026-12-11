@@ -19,7 +19,7 @@ Project 1 is a whole week of building, so there is no step-by-step lab. The **br
 | `verify.sh` | Reads your repository, **your real AWS account and the live app**, and prints PASS or FAIL for about 35 requirements: subnets and routes, one security group per machine that trusts only its callers, no public IP on the private machines, remote state, no secrets in git, and then a real vote cast on the vote page that must show up on the result page |
 | `SUBMISSION.md` | The questions you answer when you hand in the project, with pasted output and no screenshots |
 | `teardown.sh` and `verify-teardown.sh` | Destroy it and **prove** nothing is left running (a NAT Gateway bills every hour) |
-| `terraform/`, `deploy.sh`, `systemd/` | **Starters**: the plumbing and one worked example in each (`vote.service` is complete; `worker.service` and `result.service` are started for you), with numbered `TODO`s for the rest (the brief lists what is done and what is yours). Open them with `nano` or VS Code and read them before you write anything |
+| `terraform/`, `deploy.sh`, `systemd/` | **Starters**: the plumbing and one worked example in each (`vote.service` is a complete example; you write the other two), with numbered `TODO`s for the rest (the brief lists what is done and what is yours). Open them with `nano` or VS Code and read them before you write anything |
 | `CHECKLIST.md` | The same day-by-day checklist as the course page **Project 1: Your Week Checklist**. Tick the boxes as you go |
 
 > **Your mission**

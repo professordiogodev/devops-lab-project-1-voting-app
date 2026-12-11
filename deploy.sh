@@ -47,43 +47,29 @@ git -c safe.directory=/opt/voting/src -C /opt/voting/src fetch -q origin
 git -c safe.directory=/opt/voting/src -C /opt/voting/src checkout -q -f '"$REF"
 
 # ---------- TODO: how the apps find Redis and PostgreSQL ----------
-# By default the apps connect to the host names "redis" and "db". Each app also reads environment variables that
-# override them (look in vote/app.py, worker/Program.cs and result/server.js). Choose how your services will find
-# the data server ($DATA) and explain why:
-#   a) make the names resolve: a line in /etc/hosts, added only if it is not there yet, for example
-#        on_web "grep -q ' redis\$' /etc/hosts || echo '$DATA redis' | sudo tee -a /etc/hosts >/dev/null"
-#   b) put the address in each service's systemd unit (Environment=REDIS_HOST=... and so on), written from $DATA
-#   c) a private DNS zone in Terraform (see the brief's stretch goals)
+# By default the apps connect to the host names "redis" and "db", and each app reads environment variables that
+# can override them (look in app/vote, app/worker and app/result). Choose how your services will find the data
+# server ($DATA), and be ready to explain why:
+#   a) make the names resolve;  b) put the address in each service's systemd unit;  c) a private DNS zone.
+# Whatever you choose, running this script twice must not add the same thing twice.
 
 echo "== 1/3 data machine: Redis and PostgreSQL ($DATA) =="
 # ---------- TODO tier 1: Redis and PostgreSQL ----------
-# Run the commands on the data server with:   on "$DATA" "sudo bash -s" <<REMOTE ... REMOTE
-# (everything between the two REMOTE lines runs there as root; write \$ for a $ that the server must expand)
-#  1. Redis listens only on 127.0.0.1 after install: make it also listen on $DATA
-#     (the "bind" line of /etc/redis/redis.conf), set protected-mode no, and restart redis-server.
-#  2. PostgreSQL: listen on localhost AND $DATA (listen_addresses in postgresql.conf, in /etc/postgresql/*/main/),
-#     allow the subnets of the web and worker servers in pg_hba.conf, for example
-#        host postgres postgres 10.0.1.0/24 scram-sha-256
-#     (add each line only if it is not there yet: grep -q ... || echo ... >>), and restart postgresql.
-#  3. Give the user postgres the password the apps use:  sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres'"
-# Health check, then the script stops here if it fails (set -e):
-#   on "$DATA" "redis-cli -h $DATA ping | grep -q PONG"
+# Goal: Redis and PostgreSQL are installed (the packages are already there) and configured on the data server so that:
+#   - Redis answers PONG to a ping coming from ANOTHER machine, not only from the data server itself;
+#   - PostgreSQL accepts the connections the apps make, from the web and worker subnets and from nowhere else, with
+#     the user and password the apps use by default (or the ones you set, see the brief's stretch goals).
+# Hints: the commands run on the data server with   on "$DATA" "sudo bash -s" <<REMOTE ... REMOTE
+# (write \$ for a $ that the server must expand). Read the services' config files under /etc/redis and
+# /etc/postgresql. Every change must be safe to run a second time.
+# End with a health check; set -e stops the script if it fails.
 
 echo "== 2/3 worker ($WORKER) =="
 # ---------- TODO tier 2: the worker (.NET) ----------
-#  1. On the worker:   on "$WORKER" "sudo bash -s" <<REMOTE
-#        $fetch_code                     (the code and the user, as in tier 3 below)
-#        cd /opt/voting/src/worker
-#        systemctl stop worker 2>/dev/null || true     (see the note below: do this BEFORE publish)
-#        dotnet publish -c Release -o /opt/voting/publish --self-contained false -nologo -v q
-#        chown -R voting:voting /opt/voting
-#      REMOTE
-#     Why stop the worker first? A running worker keeps its files open, and the SECOND run of this script
-#     would fail with "Unable to copy file ... Worker.pdb ... being used by another process". Do not hide
-#     the output of dotnet publish with >/dev/null: it prints its errors on stdout, and you would see nothing.
-#  2. Install and start systemd/worker.service (copy the loop of tier 3 below, with worker instead of vote/result).
-#     In systemd/worker.service:  WorkingDirectory=/opt/voting/publish  and  ExecStart=/usr/bin/dotnet Worker.dll
-#  3. Health check: wait a few seconds, then   on "$WORKER" 'systemctl is-active worker'
+# Goal: the worker runs on the worker server as a systemd service (write systemd/worker.service, like vote.service),
+# built from the code in /opt/voting/src/worker, and it is connected to Redis and PostgreSQL.
+# Hints: the code and the "voting" user come from $fetch_code (see tier 3 for how it is used). The .NET SDK is already
+# installed. End with a health check (is the service active? what does its journal say?).
 
 echo "== 3/3 web machine: vote and result ($WEB_IP) =="
 # ---------- EXAMPLE (done): the web machine ----------

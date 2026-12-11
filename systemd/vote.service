@@ -1,9 +1,6 @@
 # EXAMPLE (done): the unit for the vote app. Read every line, then write worker.service and result.service
-# in this folder the same way. deploy.sh copies each file to /etc/systemd/system/ on the right server.
-# Tips for the other two:
-#   result.service: WorkingDirectory=/opt/voting/result, ExecStart=/usr/bin/node server.js, and the Node app
-#                   reads its port from a variable: Environment=PORT=8080
-#   worker.service: WorkingDirectory=/opt/voting/publish, ExecStart=/usr/bin/dotnet Worker.dll
+# in this folder the same way: one unit per service. deploy.sh copies each file to /etc/systemd/system/ on the right server.
+# The other two services run other programs from other folders: find out which (look in app/ and in the brief).
 [Unit]
 Description=Voting app - vote (Flask)
 # start only when the network is up
