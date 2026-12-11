@@ -28,7 +28,7 @@
 
 ## 🎬 The situation
 
-<p align="center"><img src="assets/gifs/situation.gif?v=dd521d4b" width="300" alt="Animation: five services, three machines"></p>
+<p align="center"><img src="assets/gifs/situation.gif?v=30c755c3" width="300" alt="Animation: five services, three machines"></p>
 
 A small company ran its team votes from one laptop under a desk. The laptop died, and nobody remembered how the five services were started. You rebuild the app on AWS, as code, so that anyone can recreate it in minutes, and then you prove you can destroy it.
 
@@ -41,7 +41,8 @@ Project 1 is a whole week of building, so there is no step-by-step lab. The **br
 | `verify.sh` | Reads your repository, **your real AWS account and the live app**, and prints PASS or FAIL for about 35 requirements: subnets and routes, one security group per machine that trusts only its callers, no public IP on the private machines, remote state, no secrets in git, and then a real vote cast on the vote page that must show up on the result page |
 | `SUBMISSION.md` | The questions you answer when you hand in the project, with pasted output and no screenshots |
 | `teardown.sh` and `verify-teardown.sh` | Destroy it and **prove** nothing is left running (a NAT Gateway bills every hour) |
-| `terraform/`, `deploy.sh`, `systemd/vote.service` | **Starters**: the plumbing and one worked example in each, with numbered `TODO`s for the rest (the brief lists what is done and what is yours). Open them with `nano` or VS Code and read them before you write anything |
+| `terraform/`, `deploy.sh`, `systemd/` | **Starters**: the plumbing and one worked example in each (`vote.service` is complete; `worker.service` and `result.service` are started for you), with numbered `TODO`s for the rest (the brief lists what is done and what is yours). Open them with `nano` or VS Code and read them before you write anything |
+| `CHECKLIST.md` | The same day-by-day checklist as the course page **Project 1: Your Week Checklist**. Tick the boxes as you go |
 
 > [!IMPORTANT]
 > **Your mission**
@@ -77,6 +78,21 @@ Project 1 is a whole week of building, so there is no step-by-step lab. The **br
 3. Put all Terraform in `terraform/`. Keep the private key (`*.pem`), the state and your secrets out of git (`.gitignore`).
 4. Choose one region (`us-east-1` is the default in the starter) and set it **in Terraform only**, as the default of the `region` variable. `verify.sh` and `verify-teardown.sh` read the region from your Terraform, so your servers cannot be hidden from them. Your own `aws` commands need the same region: `export AWS_DEFAULT_REGION=<your region>`.
 5. Deploy the application from **`https://github.com/professordiogodev/ironhack-project-1`**, commit **`2963841`**, so that everybody runs the same code. This is a copy of the Example Voting App with fixes (the apps read their settings from environment variables and use current runtimes). **Do not use `dockersamples/example-voting-app` or its old commit `63e9150`**: it needs a different .NET and its hosts and passwords are fixed in the code, so this lab's starter and checker are not built for it.
+
+## Get the application's code (Day 1)
+
+The application is **not** in this repository: `deploy.sh` fetches it onto the servers. But you must read it before you design anything, so clone it next to your project. The `app/` folder is already in `.gitignore`, so it never ends up in your own repository:
+
+```bash
+git clone https://github.com/professordiogodev/ironhack-project-1 app
+git -C app checkout 2963841
+```
+
+Now `app/vote`, `app/worker` and `app/result` exist on your machine. The comments in `deploy.sh` and in the brief refer to them.
+
+## Your own README
+
+This `README.md` is the lab text. Your project needs **its own** README (how to provision, deploy and reach the private servers, plus your diagram). When you write it on Day 3, replace this file. If you want to keep the original, copy it to `docs/starter-kit.md` first.
 
 ## Recon: run the checker on your empty fork
 

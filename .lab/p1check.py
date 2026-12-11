@@ -179,9 +179,9 @@ def http(url, data=None, headers=None, t=10):
 
 def scores(base):
     try:
-        h = http(base + "/socket.io/?EIO=4&transport=polling")[1]
+        h = http(base + "/result/socket.io/?EIO=4&transport=polling")[1]
         sid = json.loads(h[h.index("{"):])["sid"]
-        u = base + "/socket.io/?EIO=4&transport=polling&sid=" + sid
+        u = base + "/result/socket.io/?EIO=4&transport=polling&sid=" + sid
         http(u, b"40")
         end = time.time() + 12
         while time.time() < end:

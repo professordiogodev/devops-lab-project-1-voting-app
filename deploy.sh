@@ -74,9 +74,13 @@ echo "== 2/3 worker ($WORKER) =="
 #  1. On the worker:   on "$WORKER" "sudo bash -s" <<REMOTE
 #        $fetch_code                     (the code and the user, as in tier 3 below)
 #        cd /opt/voting/src/worker
-#        dotnet publish -c Release -o /opt/voting/publish --self-contained false -v q >/dev/null
+#        systemctl stop worker 2>/dev/null || true     (see the note below: do this BEFORE publish)
+#        dotnet publish -c Release -o /opt/voting/publish --self-contained false -nologo -v q
 #        chown -R voting:voting /opt/voting
 #      REMOTE
+#     Why stop the worker first? A running worker keeps its files open, and the SECOND run of this script
+#     would fail with "Unable to copy file ... Worker.pdb ... being used by another process". Do not hide
+#     the output of dotnet publish with >/dev/null: it prints its errors on stdout, and you would see nothing.
 #  2. Install and start systemd/worker.service (copy the loop of tier 3 below, with worker instead of vote/result).
 #     In systemd/worker.service:  WorkingDirectory=/opt/voting/publish  and  ExecStart=/usr/bin/dotnet Worker.dll
 #  3. Health check: wait a few seconds, then   on "$WORKER" 'systemctl is-active worker'
