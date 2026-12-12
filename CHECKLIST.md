@@ -2,8 +2,7 @@
 
 A week is long enough to get lost in. This page is your map. Tick the boxes as you go (this is the `CHECKLIST.md` of your fork: edit the file and change `[ ]` to `[x]`), and read the end-of-day routine out loud on Day 1: it is what keeps the week calm.
 
-> [!TIP]
-> **How to use it.** Do the items in order. If a day is going badly, do not skip ahead: shrink the problem. One service, one server, one command. The "you can show" line at the end of each day is how you know you are on track, and it is what you will say at the next stand-up.
+> **Tip:** How to use it. Do the items in order. If a day is going badly, do not skip ahead: shrink the problem. One service, one server, one command. The "you can show" line at the end of each day is how you know you are on track, and it is what you will say at the next stand-up.
 
 ---
 
