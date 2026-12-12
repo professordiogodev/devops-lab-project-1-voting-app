@@ -1,3 +1,5 @@
+> **This repository is retired.** Project 1 now lives in a single repository, **[professordiogodev/ironhack-project-1](https://github.com/professordiogodev/ironhack-project-1)**: the application, the checker, the questions and the starter files. Fork that one, not this.
+
 <p align="center"><img src="assets/banner.svg" alt="Project 1 Starter Kit: The Voting App Checker" width="100%"></p>
 
 | | |

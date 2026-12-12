@@ -1,3 +1,5 @@
+> **This repository is retired.** Project 1 now lives in a single repository, **[professordiogodev/ironhack-project-1](https://github.com/professordiogodev/ironhack-project-1)**: the application, the checker, the questions and the starter files. Fork that one, not this.
+
 # LAB | Project 1 Starter Kit: The Voting App Checker
 
 **In short:** this repository is where your Project 1 lives. It does not tell you what to build (the **brief** in the course does that); it gives you a checker that tests your real AWS setup and your live app, the questions you hand in, and a teardown proof.
